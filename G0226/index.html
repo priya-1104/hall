@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G0226 — Echoes in the Corridor</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="game-shell">
+    <header class="hud">
+      <div class="hud-title">G0226 // CORRIDOR</div>
+      <div class="hud-stats">
+        <span id="status-text">SIGNAL: DORMANT</span>
+        <span id="sanity-text">CALM: 100%</span>
+      </div>
+    </header>
+
+    <div class="canvas-wrap">
+      <canvas id="game-canvas" width="800" height="500"></canvas>
+
+      <div id="overlay" class="overlay">
+        <div class="overlay-card">
+          <h1 id="overlay-title">ECHOES IN THE CORRIDOR</h1>
+          <p id="overlay-desc">
+            Follow the faintest sounds through the dark. Avoid what answers back.
+          </p>
+          <p class="controls-hint">
+            Move: <strong>WASD</strong> or <strong>Arrow Keys</strong> &nbsp;|&nbsp;
+            Listen: <strong>Space</strong> (slows movement, sharpens sound)
+          </p>
+          <button id="start-btn" type="button">START</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>

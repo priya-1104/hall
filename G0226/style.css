@@ -1,0 +1,127 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  background: #050608;
+  color: #cfd6dc;
+  font-family: "Courier New", Courier, monospace;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.game-shell {
+  width: min(840px, 96vw);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hud {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background: #0b0d12;
+  border: 1px solid #1d232e;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+}
+
+.hud-title {
+  color: #8fa3b0;
+  font-weight: bold;
+}
+
+.hud-stats {
+  display: flex;
+  gap: 18px;
+  color: #9ab0be;
+}
+
+.canvas-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 800 / 500;
+  background: #020304;
+  border: 1px solid #1d232e;
+  box-shadow: 0 0 36px rgba(0, 0, 0, 0.9);
+}
+
+#game-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(3, 4, 7, 0.88);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  transition: opacity 0.25s ease;
+}
+
+.overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.overlay-card {
+  max-width: 460px;
+  text-align: center;
+  padding: 28px 24px;
+  background: #0b0e14;
+  border: 1px solid #283140;
+  box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
+}
+
+.overlay-card h1 {
+  font-size: 20px;
+  letter-spacing: 0.14em;
+  color: #e1e8ee;
+  margin-bottom: 12px;
+}
+
+.overlay-card p {
+  font-size: 13px;
+  line-height: 1.6;
+  color: #95a4b3;
+  margin-bottom: 14px;
+}
+
+.controls-hint {
+  font-size: 12px;
+  color: #728291;
+}
+
+#start-btn {
+  margin-top: 6px;
+  padding: 10px 28px;
+  background: #17202b;
+  color: #e1e8ee;
+  border: 1px solid #45586e;
+  font-family: inherit;
+  font-size: 14px;
+  letter-spacing: 0.16em;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+#start-btn:hover {
+  background: #233142;
+  border-color: #7893b0;
+}
+
+#start-btn:active {
+  transform: translateY(1px);
+}
