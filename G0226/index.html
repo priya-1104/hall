@@ -16,23 +16,30 @@
       </div>
     </header>
 
-    <div class="canvas-wrap">
-      <canvas id="game-canvas" width="800" height="500"></canvas>
+    <div class="canvas-stage">
+      <div class="canvas-wrap">
+        <canvas id="game-canvas" width="960" height="540"></canvas>
 
-      <div id="overlay" class="overlay">
-        <div class="overlay-card">
-          <h1 id="overlay-title">ECHOES IN THE CORRIDOR</h1>
-          <p id="overlay-desc">
-            Follow the faintest sounds through the dark. Avoid what answers back.
-          </p>
-          <p class="controls-hint">
-            Move: <strong>WASD</strong> or <strong>Arrow Keys</strong> &nbsp;|&nbsp;
-            Listen: <strong>Space</strong> (slows movement, sharpens sound)
-          </p>
-          <button id="start-btn" type="button">START</button>
+        <div id="overlay" class="overlay">
+          <div class="overlay-card">
+            <h1 id="overlay-title">ECHOES IN THE CORRIDOR</h1>
+            <p id="overlay-desc">
+              Follow the faintest sounds through the dark. Avoid what answers back.
+            </p>
+            <button id="start-btn" type="button">START</button>
+          </div>
         </div>
       </div>
     </div>
+
+    <footer class="controls-bar">
+      <div class="instructions">
+        <span><strong>Move:</strong> WASD / Arrows</span>
+        <span><strong>Listen:</strong> Space</span>
+        <span><strong>Pulse:</strong> Click</span>
+      </div>
+      <button id="retry-btn" type="button" disabled>RETRY</button>
+    </footer>
   </main>
 
   <script src="game.js"></script>

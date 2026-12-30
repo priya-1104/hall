@@ -5,13 +5,14 @@
   const overlayTitle = document.getElementById("overlay-title");
   const overlayDesc = document.getElementById("overlay-desc");
   const startBtn = document.getElementById("start-btn");
+  const retryBtn = document.getElementById("retry-btn");
   const statusText = document.getElementById("status-text");
   const sanityText = document.getElementById("sanity-text");
 
-  const W = canvas.width;
-  const H = canvas.height;
+  const W = canvas.width;  // 960
+  const H = canvas.height; // 540
 
-  // Corridor walls (x, y, w, h)
+  // Corridor walls (x, y, w, h) laid out for 960x540
   const walls = [
     // Outer bounds
     { x: 0, y: 0, w: W, h: 20 },
@@ -19,16 +20,17 @@
     { x: 0, y: 0, w: 20, h: H },
     { x: W - 20, y: 0, w: 20, h: H },
     // Inner corridor partitions
-    { x: 140, y: 20, w: 22, h: 310 },
-    { x: 140, y: 400, w: 22, h: 80 },
-    { x: 290, y: 150, w: 22, h: 330 },
-    { x: 440, y: 20, w: 22, h: 290 },
-    { x: 440, y: 380, w: 22, h: 100 },
-    { x: 590, y: 130, w: 22, h: 350 },
-    { x: 590, y: 20, w: 22, h: 45 },
+    { x: 165, y: 20, w: 24, h: 330 },
+    { x: 165, y: 425, w: 24, h: 95 },
+    { x: 345, y: 150, w: 24, h: 370 },
+    { x: 525, y: 20, w: 24, h: 315 },
+    { x: 525, y: 410, w: 24, h: 110 },
+    { x: 705, y: 135, w: 24, h: 385 },
+    { x: 705, y: 20, w: 24, h: 45 },
   ];
 
   const keys = new Set();
+  const pointer = { x: W / 2, y: H / 2, active: false };
   let audioCtx = null;
   let running = false;
   let lastTime = 0;
@@ -37,28 +39,37 @@
   let ripples = [];
 
   const player = {
-    x: 75,
-    y: 250,
+    x: 85,
+    y: 270,
     r: 10,
-    speed: 135,
+    speed: 145,
     calm: 100,
     listening: false,
   };
 
   const exitBeacon = {
-    x: 735,
-    y: 250,
+    x: 885,
+    y: 270,
     r: 16,
   };
 
   const stalker = {
-    x: 370,
-    y: 90,
+    x: 445,
+    y: 95,
     r: 12,
-    speed: 62,
-    vx: 0,
+    speed: 66,
     vy: 1,
   };
+
+  function mapPointerToCanvas(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = rect.width > 0 ? W / rect.width : 1;
+    const scaleY = rect.height > 0 ? H / rect.height : 1;
+    return {
+      x: Math.max(0, Math.min(W, (clientX - rect.left) * scaleX)),
+      y: Math.max(0, Math.min(H, (clientY - rect.top) * scaleY)),
+    };
+  }
 
   function initAudio() {
     if (!audioCtx) {
@@ -81,7 +92,6 @@
 
     osc.type = "sine";
     osc.frequency.setValueAtTime(freq, now);
-
     panner.pan.setValueAtTime(Math.max(-1, Math.min(1, pan)), now);
 
     gain.gain.setValueAtTime(0.0001, now);
@@ -97,14 +107,13 @@
   }
 
   function resetGame() {
-    player.x = 75;
-    player.y = 250;
+    player.x = 85;
+    player.y = 270;
     player.calm = 100;
     player.listening = false;
 
-    stalker.x = 370;
-    stalker.y = 90;
-    stalker.vx = 0;
+    stalker.x = 445;
+    stalker.y = 95;
     stalker.vy = 1;
 
     ripples = [];
@@ -112,6 +121,14 @@
     stalkerTimer = 1.1;
     statusText.textContent = "SIGNAL: FAINT";
     sanityText.textContent = "CALM: 100%";
+  }
+
+  function startGame() {
+    initAudio();
+    resetGame();
+    running = true;
+    retryBtn.disabled = false;
+    overlay.classList.add("hidden");
   }
 
   function endGame(won) {
@@ -174,9 +191,8 @@
       moveWithWalls(player, (mx / len) * moveSpeed * dt, (my / len) * moveSpeed * dt);
     }
 
-    // Stalker patrols vertically and drifts toward player when close
     const distToPlayer = Math.hypot(player.x - stalker.x, player.y - stalker.y);
-    if (distToPlayer < 190) {
+    if (distToPlayer < 200) {
       const angle = Math.atan2(player.y - stalker.y, player.x - stalker.x);
       moveWithWalls(
         stalker,
@@ -191,15 +207,13 @@
       }
     }
 
-    // Calm / sanity drain when stalker is near
-    if (distToPlayer < 140) {
+    if (distToPlayer < 145) {
       player.calm = Math.max(0, player.calm - 24 * dt);
     } else {
       player.calm = Math.min(100, player.calm + 6 * dt);
     }
     sanityText.textContent = `CALM: ${Math.round(player.calm)}%`;
 
-    // Faint sound beacon from exit
     signalTimer -= dt;
     if (signalTimer <= 0) {
       signalTimer = player.listening ? 0.75 : 1.25;
@@ -213,32 +227,30 @@
         x: exitBeacon.x,
         y: exitBeacon.y,
         r: 6,
-        maxR: player.listening ? 120 : 65,
+        maxR: player.listening ? 130 : 70,
         alpha: player.listening ? 0.55 : 0.25,
         color: "120, 195, 220",
       });
     }
 
-    // Stalker low-frequency pulse
     stalkerTimer -= dt;
     if (stalkerTimer <= 0) {
       stalkerTimer = 1.6;
-      if (distToPlayer < 280) {
+      if (distToPlayer < 300) {
         const pan = (stalker.x - player.x) / (W * 0.6);
-        const volume = Math.max(0.02, (1 - distToPlayer / 280) * 0.12);
+        const volume = Math.max(0.02, (1 - distToPlayer / 300) * 0.12);
         playFaintTone(95, pan, volume, 0.45);
         ripples.push({
           x: stalker.x,
           y: stalker.y,
           r: 6,
-          maxR: 80,
+          maxR: 85,
           alpha: 0.4,
           color: "210, 70, 70",
         });
       }
     }
 
-    // Update acoustic ripples
     for (let i = ripples.length - 1; i >= 0; i--) {
       const rp = ripples[i];
       rp.r += 75 * dt;
@@ -248,7 +260,6 @@
       }
     }
 
-    // Win / Lose checks
     const distExit = Math.hypot(exitBeacon.x - player.x, exitBeacon.y - player.y);
     if (distExit < player.r + exitBeacon.r) {
       endGame(true);
@@ -263,13 +274,11 @@
     ctx.fillStyle = "#030406";
     ctx.fillRect(0, 0, W, H);
 
-    // Subtle corridor walls
     ctx.fillStyle = "#10151e";
     for (const w of walls) {
       ctx.fillRect(w.x, w.y, w.w, w.h);
     }
 
-    // Acoustic ripples
     for (const rp of ripples) {
       ctx.beginPath();
       ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
@@ -278,26 +287,23 @@
       ctx.stroke();
     }
 
-    // Exit beacon (very faint unless close)
     const distExit = Math.hypot(exitBeacon.x - player.x, exitBeacon.y - player.y);
-    const exitAlpha = Math.max(0.1, 1 - distExit / 260);
+    const exitAlpha = Math.max(0.1, 1 - distExit / 280);
     ctx.beginPath();
     ctx.arc(exitBeacon.x, exitBeacon.y, exitBeacon.r, 0, Math.PI * 2);
     ctx.fillStyle = `rgba(110, 200, 225, ${exitAlpha * 0.45})`;
     ctx.fill();
 
-    // Stalker (only visible when close)
     const distStalker = Math.hypot(stalker.x - player.x, stalker.y - player.y);
-    if (distStalker < 160) {
-      const stalkerAlpha = 1 - distStalker / 160;
+    if (distStalker < 170) {
+      const stalkerAlpha = 1 - distStalker / 170;
       ctx.beginPath();
       ctx.arc(stalker.x, stalker.y, stalker.r, 0, Math.PI * 2);
       ctx.fillStyle = `rgba(210, 60, 60, ${stalkerAlpha * 0.85})`;
       ctx.fill();
     }
 
-    // Darkness mask around player
-    const visionRadius = player.listening ? 105 : 135;
+    const visionRadius = player.listening ? 115 : 145;
     const grad = ctx.createRadialGradient(
       player.x,
       player.y,
@@ -311,11 +317,18 @@
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, H);
 
-    // Player dot
     ctx.beginPath();
     ctx.arc(player.x, player.y, player.r, 0, Math.PI * 2);
     ctx.fillStyle = player.listening ? "#8ecae6" : "#d8e2eb";
     ctx.fill();
+
+    if (pointer.active && running) {
+      ctx.beginPath();
+      ctx.arc(pointer.x, pointer.y, 4, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(142, 202, 230, 0.45)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
   }
 
   function loop(timestamp) {
@@ -339,13 +352,33 @@
     keys.delete(e.code);
   });
 
-  startBtn.addEventListener("click", () => {
-    initAudio();
-    resetGame();
-    running = true;
-    overlay.classList.add("hidden");
+  canvas.addEventListener("pointermove", (e) => {
+    const pos = mapPointerToCanvas(e.clientX, e.clientY);
+    pointer.x = pos.x;
+    pointer.y = pos.y;
+    pointer.active = true;
   });
 
-  // Start single requestAnimationFrame loop
+  canvas.addEventListener("pointerdown", (e) => {
+    if (!running) return;
+    const pos = mapPointerToCanvas(e.clientX, e.clientY);
+    pointer.x = pos.x;
+    pointer.y = pos.y;
+    pointer.active = true;
+    ripples.push({
+      x: pos.x,
+      y: pos.y,
+      r: 4,
+      maxR: 55,
+      alpha: 0.45,
+      color: "160, 210, 230",
+    });
+    const pan = (pos.x - player.x) / (W * 0.6);
+    playFaintTone(340, pan, 0.05, 0.2);
+  });
+
+  startBtn.addEventListener("click", startGame);
+  retryBtn.addEventListener("click", startGame);
+
   window.requestAnimationFrame(loop);
 })();
